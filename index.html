@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List</title>
+</head>
+<body>
+
+    <h1>TO-DO LIST</h1>
+
+    <input type="text" id="to-do" placeholder="Enter your task">
+    <button id="add-btn">ADD</button>
+
+    <ul id="todo-list"></ul>
+
+    <script>
+      const input = document.getElementById("to-do");
+const addbtn = document.getElementById("add-btn");
+const list = document.getElementById("todo-list");
+
+const saved = localStorage.getItem("todo");
+const todos = saved ? JSON.parse(saved) : [];
+
+function saveTodo() {
+    localStorage.setItem("todo", JSON.stringify(todos));
+}
+
+function createTodoNode(todo, index) {
+
+    const li = document.createElement("li");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+
+    const text = document.createTextNode(todo.text);
+
+    const delbtn = document.createElement("button");
+    delbtn.textContent = "Delete";
+
+    checkbox.addEventListener("change", function () {
+        todo.completed = checkbox.checked;
+        saveTodo();
+    });
+
+    delbtn.addEventListener("click", function () {
+        todos.splice(index, 1);
+        saveTodo();
+        render();
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(text);
+    li.appendChild(delbtn);
+
+    return li;
+}
+
+function render() {
+    list.innerHTML = "";
+
+    todos.forEach(function(todo, index) {
+        list.appendChild(createTodoNode(todo, index));
+    });
+}
+
+function addTodo() {
+
+    const text = input.value.trim();
+
+    if (text == "") {
+        return;
+    }
+
+    todos.push({
+        text: text,
+        completed: false
+    });
+
+    input.value = "";
+
+    saveTodo();
+    render();
+}
+
+addbtn.addEventListener("click", addTodo);
+
+render();
+    </script>
+
+</body>
+</html>
